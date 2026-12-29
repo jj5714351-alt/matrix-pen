@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matrix-PEN | 3D CAD Design, Robotics &amp; Machine Software</title>
+  <meta name="description" content="Matrix-PEN — Precision 3D CAD design, parametric mechanical systems, robotics simulation, and machine control software founded by Shaik Rahamath Basha (B.Tech Mechanical Engineering, MANIT Bhopal)." />
+
+  <!-- Official Matrix-PEN Company Logo Favicon -->
+  <link rel="icon" href="IMG_20261217_190846.png" type="image/png" />
+
+  <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#06080D',
+            slateDeep: '#0B0F18',
+            gold: '#D4AF37',
+            goldLight: '#F2D58B',
+            goldDeep: '#B8862D',
+            platinum: '#E2E8F0',
+            sapphire: '#38BDF8',
+            sapphireDeep: '#0EA5E9',
+            violetTech: '#A855F7',
+            copper: '#FB923C',
+            emeraldTech: '#34D399',
+          },
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg-obsidian: #06080d;
+      --gold: #d4af37;
+      --gold-light: #f2d58b;
+      --platinum: #e2e8f0;
+      --sapphire: #38bdf8;
+      --violet: #a855f7;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      background: radial-gradient(circle at 20% 15%, #101729 0%, #06080d 55%, #040509 100%);
+      color: var(--platinum);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Full-Screen Persistent 3D WebGL Background Canvas */
+    #bg3dCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    .page-layer {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Luxury Glassmorphism Panels */
+    .glass-studio {
+      background: rgba(9, 13, 24, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+    }
+
+    /* 3D Perspective Tilt + Specular Hover Sheen */
+    .tilt-card {
+      position: relative;
+      background: linear-gradient(155deg, rgba(15, 22, 42, 0.84) 0%, rgba(8, 11, 22, 0.92) 100%);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(226, 232, 240, 0.12);
+      transform-style: preserve-3d;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+      overflow: hidden;
+    }
+
+    .tilt-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(242, 213, 139, 0.16),
+        rgba(56, 189, 248, 0.09) 38%,
+        rgba(168, 85, 247, 0.06) 62%,
+        transparent 76%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+
+    .tilt-card:hover {
+      border-color: rgba(212, 175, 55, 0.52);
+      box-shadow: 0 24px 48px -18px rgba(0, 0, 0, 0.85), 0 0 32px -10px rgba(56, 189, 248, 0.22);
+    }
+
+    .tilt-card:hover::before {
+      opacity: 1;
+    }
+
+    /* Official Logo Zoomed Emblem Framing (isolates hexagon cleanly) */
+    .logo-emblem-crop {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 36%;
+      transform: scale(1.45);
+      display: block;
+    }
+
+    /* Smooth Scroll-Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1), transform 0.78s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.08s; }
+    .reveal-delay-2 { transition-delay: 0.16s; }
+    .reveal-delay-3 { transition-delay: 0.24s; }
+
+    /* Founder Portrait — Bright, Sharp, Unobscured, Passport Border Cropped */
+    .founder-photo-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      min-height: 340px;
+      background: linear-gradient(145deg, #101729, #06080d);
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .founder-photo-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      object-position: center 22%;
+      transform: scale(1.16);
+      opacity: 1 !important;
+      filter: contrast(1.03) saturate(1.05);
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .founder-photo-wrap:hover .founder-photo-img {
+      transform: scale(1.2);
+    }
+
+    /* Precision Engineering Sliders */
+    input[type="range"].eng-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(212, 175, 55, 0.35), rgba(56, 189, 248, 0.35));
+      outline: none;
+    }
+
+    input[type="range"].eng-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f2d58b, #d4af37, #38bdf8);
+      border: 2px solid #06080d;
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.8);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].eng-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #06080d; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+  </style>
+</head>
+<body class="selection:bg-gold/30 selection:text-goldLight">
+
+  <!-- ===================================================================== -->
+  <!-- FALLBACK SVG SYMBOL (ONLY SHOWN IF LOGO IMAGE FAILS TO LOAD)          -->
+  <!-- ===================================================================== -->
+  <svg class="hidden" aria-hidden="true">
+    <defs>
+      <linearGradient id="mpGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F2D58B" />
+        <stop offset="50%" stop-color="#D4AF37" />
+        <stop offset="100%" stop-color="#9A7220" />
+      </linearGradient>
+      <linearGradient id="mpPlatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F8FAFC" />
+        <stop offset="50%" stop-color="#CBD5E1" />
+        <stop offset="100%" stop-color="#64748B" />
+      </linearGradient>
+      <symbol id="mp-hex-fallback" viewBox="0 0 120 120">
+        <rect width="120" height="120" rx="22" fill="#0B0F18" />
+        <polygon points="60,8 105,34 105,86 60,112 15,86 15,34" fill="none" stroke="url(#mpPlatGrad)" stroke-width="3.5" stroke-linejoin="round" />
+        <polygon points="60,14 99,37 99,83 60,106 21,83 21,37" fill="none" stroke="url(#mpGoldGrad)" stroke-width="6" stroke-linejoin="round" />
+        <g stroke="url(#mpPlatGrad)" stroke-width="1.3">
+          <polygon points="44,24 53,24 53,96 44,96" fill="url(#mpGoldGrad)" />
+          <polygon points="67,24 76,24 76,96 67,96" fill="url(#mpGoldGrad)" />
+          <polygon points="24,47 29,39 95,77 90,85" fill="url(#mpGoldGrad)" />
+          <polygon points="29,81 24,73 90,35 95,43" fill="url(#mpGoldGrad)" />
+        </g>
+        <polygon points="60,41 76,50.5 76,69.5 60,79 44,69.5 44,50.5" fill="#0B0F18" stroke="url(#mpPlatGrad)" stroke-width="2.5" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ===================================================================== -->
+  <!-- FULL-SCREEN SCROLL-CHOREOGRAPHED 3D WEBGL BACKGROUND (THREE.JS)       -->
+  <!-- ===================================================================== -->
+  <canvas id="bg3dCanvas" aria-hidden="true"></canvas>
+
+  <!-- Top Scroll Progress Bar (Champagne Gold -> Electric Sapphire) -->
+  <div class="fixed top-0 left-0 right-0 h-[3px] z-[60] bg-black/70">
+    <div id="scrollProgressBar" class="h-full w-0 bg-gradient-to-r from-gold via-goldLight to-sapphire shadow-[0_0_14px_#38BDF8]"></div>
+  </div>
+
+  <!-- Floating 3D Telemetry & Lighting Mood HUD -->
+  <div class="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
+    <div class="glass-studio rounded-2xl px-2.5 py-2 flex flex-wrap items-center gap-1.5 shadow-2xl border border-gold/30">
+      <span class="font-mono text-[10px] text-slate-400 px-1.5 hidden sm:inline">3D MOOD:</span>
+      <button type="button" data-mood="goldSapphire" class="mood-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-semibold bg-gradient-to-r from-gold to-sapphire text-obsidian transition-all">Gold &amp; Sapphire</button>
+      <button type="button" data-mood="royalViolet" class="mood-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all">Royal Violet</button>
+      <button type="button" data-mood="emeraldCopper" class="mood-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all">Emerald Copper</button>
+    </div>
+
+    <div class="hidden sm:flex items-center gap-3 px-3.5 py-1.5 rounded-xl glass-studio font-mono text-[11px] text-platinum shadow-xl pointer-events-none select-none">
+      <span class="w-2 h-2 rounded-full bg-sapphire animate-pulse shadow-[0_0_8px_#38BDF8]"></span>
+      <span id="hudScroll" class="text-goldLight font-semibold">SCROLL: 00%</span>
+      <span class="text-slate-600">|</span>
+      <span id="hudExplode" class="text-sapphire font-semibold">EXPLODE: 0.0mm</span>
+      <span class="text-slate-600">|</span>
+      <span id="hudRpm" class="text-emeraldTech font-semibold">42 RPM</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- STICKY NAVBAR WITH OFFICIAL LOGO & LIVE LOGO-EMBEDDED SEARCH BAR      -->
+  <!-- ===================================================================== -->
+  <header class="fixed top-[3px] left-0 right-0 z-50 glass-studio border-b border-gold/25">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+
+      <!-- Official Company Logo + Wordmark -->
+      <a href="#hero" class="flex items-center gap-2.5 shrink-0 group" aria-label="Matrix-PEN Home">
+        <div class="relative w-10 h-10 rounded-xl overflow-hidden border border-gold/55 bg-obsidian shadow-[0_0_18px_rgba(212,175,55,0.28)] group-hover:scale-105 transition-transform">
+          <img
+            src="IMG_20261217_190846.png"
+            alt="Matrix-PEN Official Logo"
+            class="mp-logo-img logo-emblem-crop"
+            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+          />
+          <svg class="mp-logo-fallback hidden w-full h-full" aria-hidden="true"><use href="#mp-hex-fallback" /></svg>
+        </div>
+        <div class="leading-tight">
+          <span class="font-display font-bold text-lg tracking-tight text-white block">
+            Matrix<span class="text-goldLight">-PEN</span>
+          </span>
+          <span class="font-mono text-[9px] tracking-[0.2em] uppercase text-sapphire hidden sm:block">3D CAD • Robotics • Code</span>
+        </div>
+      </a>
+
+      <!-- Center: Live Navbar Search Bar with Matrix-PEN Logo Inside -->
+      <div class="relative flex-1 max-w-md mx-1 sm:mx-4">
+        <div class="flex items-center w-full rounded-xl bg-obsidian/90 border border-gold/35 focus-within:border-sapphire focus-within:ring-2 focus-within:ring-sapphire/25 transition-all px-2.5 py-1.5">
+          <!-- Official Logo Inside Search Bar -->
+          <div class="flex items-center gap-1.5 pr-2 mr-2 border-r border-slate-700/80 shrink-0" title="Matrix-PEN Search">
+            <div class="w-6 h-6 rounded-md overflow-hidden border border-gold/55 bg-obsidian shrink-0">
+              <img
+                src="IMG_20261217_190846.png"
+                alt="Matrix-PEN"
+                class="mp-logo-img logo-emblem-crop"
+                onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+              />
+              <svg class="mp-logo-fallback hidden w-full h-full" aria-hidden="true"><use href="#mp-hex-fallback" /></svg>
+            </div>
+            <span class="hidden md:inline font-mono text-[10px] font-semibold text-goldLight tracking-wider">MP</span>
+          </div>
+
+          <input
+            id="globalSearchInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Search Gearbox, Robotic Arm, Emblem, CAD, Founder..."
+            class="w-full bg-transparent text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none"
+          />
+          <button id="clearSearchBtn" type="button" class="hidden text-slate-400 hover:text-white px-1 text-xs" aria-label="Clear search">✕</button>
+          <kbd class="hidden lg:inline-flex items-center justify-center px-1.5 py-0.5 ml-1.5 text-[10px] font-mono text-goldLight bg-slateDeep border border-gold/30 rounded">/</kbd>
+        </div>
+
+        <!-- Instant Autocomplete Dropdown -->
+        <div id="searchDropdown" class="hidden absolute left-0 right-0 mt-2 rounded-xl bg-slateDeep/95 backdrop-blur-xl border border-gold/35 shadow-2xl overflow-hidden z-50">
+          <div id="searchDropdownList" class="max-h-72 overflow-y-auto divide-y divide-slate-800/80"></div>
+        </div>
+      </div>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#mission" class="hover:text-goldLight transition-colors">Mission</a>
+        <a href="#solutions" class="hover:text-sapphire transition-colors">Solutions</a>
+        <a href="#lab" class="hover:text-goldLight transition-colors">3D Lab</a>
+        <a href="#founder" class="hover:text-sapphire transition-colors">Founder</a>
+        <a href="#contact" class="px-4 py-2 rounded-xl bg-gradient-to-r from-gold via-goldLight to-gold text-obsidian font-semibold hover:brightness-110 transition-all shadow-[0_0_22px_rgba(212,175,55,0.35)]">
+          Contact
+        </a>
+      </nav>
+
+      <!-- Mobile Menu Toggle -->
+      <button id="mobileMenuBtn" type="button" class="lg:hidden p-2 rounded-lg border border-gold/35 text-goldLight hover:bg-gold/10 transition-colors" aria-label="Toggle Menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-gold/20 bg-slateDeep/95 backdrop-blur-xl px-4 py-4 space-y-2">
+      <a href="#mission" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-platinum hover:bg-gold/10 hover:text-goldLight">Main Aim &amp; Mission</a>
+      <a href="#solutions" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-platinum hover:bg-sapphire/10 hover:text-sapphire">Solutions &amp; Capabilities</a>
+      <a href="#lab" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-platinum hover:bg-gold/10 hover:text-goldLight">Interactive 3D Lab</a>
+      <a href="#founder" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium text-platinum hover:bg-sapphire/10 hover:text-sapphire">Founder (MANIT Bhopal)</a>
+      <a href="#contact" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-semibold text-obsidian bg-gradient-to-r from-gold to-sapphire text-center mt-2">Contact Founder</a>
+    </div>
+  </header>
+
+  <main class="page-layer">
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: HERO                                                     -->
+    <!-- =================================================================== -->
+    <section id="hero" class="min-h-screen pt-28 pb-16 flex items-center">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="max-w-2xl space-y-6">
+          <!-- Official Matrix-PEN Full Logo Showcase Badge -->
+          <div class="inline-flex items-center gap-3.5 px-4 py-2.5 rounded-2xl glass-studio border border-gold/45 shadow-[0_0_32px_rgba(212,175,55,0.22)]">
+            <div class="w-12 h-12 rounded-xl overflow-hidden border border-gold/60 bg-obsidian shrink-0 shadow-[0_0_16px_rgba(212,175,55,0.3)]">
+              <img
+                src="IMG_20261217_190846.png"
+                alt="Matrix-PEN Logo"
+                class="mp-logo-img w-full h-full object-contain bg-obsidian"
+                onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+              />
+              <svg class="mp-logo-fallback hidden w-full h-full" aria-hidden="true"><use href="#mp-hex-fallback" /></svg>
+            </div>
+            <div class="leading-tight">
+              <div class="font-mono text-[11px] tracking-[0.22em] text-goldLight font-bold uppercase">Matrix-PEN Engineering Studio</div>
+              <div class="font-mono text-[10px] text-sapphire">PRECISION 3D CAD • ROBOTICS • MACHINE SOFTWARE</div>
+            </div>
+          </div>
+
+          <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-[3.85rem] leading-[1.06] tracking-tight text-white">
+            Precision 3D Machines.<br />
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-goldLight via-sapphire to-violetTech">Engineered for Reality.</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-300 leading-relaxed bg-obsidian/65 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/10">
+            <strong class="text-white">Matrix-PEN</strong> builds manufacturing-ready 3D CAD assemblies, automated Python parametric CAD generators, physics-verified robotics simulations, and embedded machine control software.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-1">
+            <a href="#lab" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-gold via-goldLight to-gold text-obsidian font-semibold text-sm sm:text-base hover:brightness-110 transition-all shadow-[0_0_28px_rgba(212,175,55,0.38)] flex items-center gap-2">
+              <span>Launch 3D Engineering Lab</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+            </a>
+            <a href="#contact" class="px-6 py-3.5 rounded-xl glass-studio text-white font-semibold text-sm sm:text-base hover:border-sapphire hover:text-sapphire transition-all">
+              Start a Project
+            </a>
+          </div>
+
+          <!-- Live Status Pills -->
+          <div class="grid grid-cols-3 gap-3 pt-2 max-w-lg">
+            <div class="p-3.5 rounded-xl glass-studio border-gold/30">
+              <div class="font-mono text-lg sm:text-xl font-bold text-goldLight">±0.01<span class="text-xs">mm</span></div>
+              <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mt-0.5">DFM Precision</div>
+            </div>
+            <div class="p-3.5 rounded-xl glass-studio border-sapphire/30">
+              <div class="font-mono text-lg sm:text-xl font-bold text-sapphire">HDRI PBR</div>
+              <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mt-0.5">60 FPS WebGL 3D</div>
+            </div>
+            <div class="p-3.5 rounded-xl glass-studio border-violetTech/30">
+              <div class="font-mono text-lg sm:text-xl font-bold text-violetTech">STL / URDF</div>
+              <div class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mt-0.5">Open Standards</div>
+            </div>
+          </div>
+
+          <div class="pt-2 flex items-center gap-3 font-mono text-xs text-slate-300">
+            <span class="inline-block w-5 h-8 rounded-full border border-sapphire/60 relative">
+              <span class="w-1 h-2 bg-goldLight rounded-full absolute left-1/2 -translate-x-1/2 top-1.5 animate-bounce"></span>
+            </span>
+            <span>SCROLL TO EXPLODE 3D KINETIC HEX-GEAR ASSEMBLY</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: MAIN AIM & CORE MISSION (#mission)                       -->
+    <!-- =================================================================== -->
+    <section id="mission" class="py-20 sm:py-28">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl reveal">
+          <div class="font-mono text-xs uppercase tracking-[0.22em] text-goldLight mb-2">// 01. MAIN AIM &amp; CORE MISSION</div>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">
+            Bridging Mechanical Precision with Intelligent Software.
+          </h2>
+          <p class="mt-4 text-slate-300 text-base sm:text-lg leading-relaxed">
+            Matrix-PEN exists to eliminate the gap between raw mechanical concepts and production-ready autonomous machines — delivering clean, commercial-safe engineering assets that work on the first build.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+          <div class="tilt-card rounded-2xl p-6 sm:p-7 reveal">
+            <div class="font-mono text-xs font-bold text-goldLight mb-2">PILLAR 01 // COMMERCIAL-SAFE CAD</div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">Open &amp; Parametric Geometry</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Every mechanism is engineered using commercial-cleared open standards and parametric scripts, delivering clean <strong class="text-platinum">.STEP, .STL, and .DXF</strong> files ready for CNC machining and 3D printing.
+            </p>
+          </div>
+
+          <div class="tilt-card rounded-2xl p-6 sm:p-7 reveal reveal-delay-1">
+            <div class="font-mono text-xs font-bold text-sapphire mb-2">PILLAR 02 // VERIFIED PHYSICS</div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">Simulation-First Robotics</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Before cutting metal, we validate kinematics, inertia tensors, torque curves, and joint limits inside <strong class="text-platinum">MuJoCo, Gazebo, and ROS 2</strong> using exact URDF/MJCF assemblies.
+            </p>
+          </div>
+
+          <div class="tilt-card rounded-2xl p-6 sm:p-7 reveal reveal-delay-2">
+            <div class="font-mono text-xs font-bold text-emeraldTech mb-2">PILLAR 03 // RELIABLE CONTROL</div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">Hardware-Ready Machine Software</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              From closed-loop <strong class="text-platinum">ESP32 / C++</strong> firmware to Python telemetry dashboards, we write deterministic control software built for real industrial and robotics hardware.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: SOLUTIONS & CAPABILITIES (#solutions)                    -->
+    <!-- =================================================================== -->
+    <section id="solutions" class="py-20 sm:py-28">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl reveal">
+          <div class="font-mono text-xs uppercase tracking-[0.22em] text-sapphire mb-2">// 02. SOLUTIONS &amp; CAPABILITIES</div>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">
+            Full-Stack Mechanical &amp; Robotics Engineering.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+          <div class="tilt-card rounded-2xl p-6 reveal">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-gold/25 to-copper/10 border border-gold/45 flex items-center justify-center mb-4 text-goldLight">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" /></svg>
+            </div>
+            <div class="font-mono text-[11px] text-goldLight mb-1">01 // CAD DESIGN</div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">Precision 3D Assemblies</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Planetary gearboxes, robotic grippers, linear actuators, and tolerance-checked DFM assemblies in <strong class="text-platinum">.STEP / .STL</strong>.
+            </p>
+          </div>
+
+          <div class="tilt-card rounded-2xl p-6 reveal reveal-delay-1">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sapphire/25 to-sapphireDeep/10 border border-sapphire/45 flex items-center justify-center mb-4 text-sapphire">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" /></svg>
+            </div>
+            <div class="font-mono text-[11px] text-sapphire mb-1">02 // AUTOMATION</div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">Parametric Python CAD</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Code-driven <strong class="text-platinum">CadQuery &amp; build123d</strong> generators that rebuild entire hardware families from dimensions in seconds.
+            </p>
+          </div>
+
+          <div class="tilt-card rounded-2xl p-6 reveal reveal-delay-2">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-violetTech/25 to-sapphire/10 border border-violetTech/45 flex items-center justify-center mb-4 text-violetTech">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" /></svg>
+            </div>
+            <div class="font-mono text-[11px] text-violetTech mb-1">03 // SIMULATION</div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">Robotics &amp; URDF Packs</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Physics-verified <strong class="text-platinum">URDF / MJCF</strong> robot descriptions with calibrated collisions and dynamics for MuJoCo &amp; ROS 2.
+            </p>
+          </div>
+
+          <div class="tilt-card rounded-2xl p-6 reveal reveal-delay-3">
+            <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emeraldTech/25 to-sapphire/10 border border-emeraldTech/45 flex items-center justify-center mb-4 text-emeraldTech">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 002.25-2.25V6.75a2.25 2.25 0 00-2.25-2.25H6.75A2.25 2.25 0 004.5 6.75v10.5a2.25 2.25 0 002.25 2.25z" /></svg>
+            </div>
+            <div class="font-mono text-[11px] text-emeraldTech mb-1">04 // EMBEDDED &amp; HIL</div>
+            <h3 class="font-display font-bold text-xl text-white mb-2">Machine Control Firmware</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">
+              Closed-loop <strong class="text-platinum">ESP32 / C++</strong> firmware, Python kinematics solvers, PID tuning, and real-time serial telemetry.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 4: INTERACTIVE 3D CAD & ROBOTICS LAB (#lab) — 3 MODES       -->
+    <!-- =================================================================== -->
+    <section id="lab" class="py-20 sm:py-28">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 reveal">
+          <div>
+            <div class="font-mono text-xs uppercase tracking-[0.22em] text-goldLight mb-2">// 03. INTERACTIVE 3D ENGINEERING LAB</div>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">Real-Time PBR 3D Studio Viewport</h2>
+          </div>
+
+          <!-- 3-Mode Switcher -->
+          <div class="inline-flex flex-wrap p-1 rounded-xl glass-studio self-start border border-gold/30 gap-1">
+            <button id="modeGearBtn" type="button" class="px-3.5 py-2 rounded-lg font-mono text-xs font-semibold bg-gradient-to-r from-gold to-sapphire text-obsidian transition-all">
+              1. 3D Gearbox
+            </button>
+            <button id="modeArmBtn" type="button" class="px-3.5 py-2 rounded-lg font-mono text-xs font-medium text-slate-300 hover:text-white transition-all">
+              2. 4-DOF Robot Arm
+            </button>
+            <button id="modeEmblemBtn" type="button" class="px-3.5 py-2 rounded-lg font-mono text-xs font-medium text-slate-300 hover:text-white transition-all">
+              3. Matrix-PEN 3D Emblem
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch reveal">
+          <!-- Left: Interactive Three.js 3D Viewport -->
+          <div class="lg:col-span-8 rounded-2xl glass-studio overflow-hidden flex flex-col border border-gold/35 shadow-2xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slateDeep/95 border-b border-gold/20 font-mono text-[11px]">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-sapphire animate-pulse"></span>
+                <span id="labViewportTitle" class="text-goldLight font-semibold">WEBGL // 3D_PARAMETRIC_GEARBOX</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="labAutoRotateBtn" type="button" class="px-2.5 py-1 rounded bg-gold/15 border border-gold/40 text-goldLight hover:bg-gold hover:text-obsidian transition-colors">
+                  Auto-Orbit: ON
+                </button>
+                <button id="labResetViewBtn" type="button" class="px-2.5 py-1 rounded bg-slate-800/80 border border-slate-700 text-platinum hover:border-sapphire hover:text-sapphire transition-colors">
+                  Reset Camera
+                </button>
+              </div>
+            </div>
+
+            <div class="relative flex-1 min-h-[400px] sm:min-h-[480px] bg-[#05070e]">
+              <canvas id="lab3dCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+              <div class="pointer-events-none absolute bottom-3 left-3 px-2.5 py-1 rounded bg-obsidian/85 border border-gold/30 font-mono text-[10px] text-slate-300">
+                DRAG TO ORBIT 360° • SCROLL TO ZOOM
+              </div>
+              <div class="pointer-events-none absolute bottom-3 right-3 px-2.5 py-1 rounded bg-obsidian/85 border border-sapphire/30 font-mono text-[10px] text-sapphire">
+                PMREM STUDIO HDRI ACTIVE
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Controls Panel -->
+          <div class="lg:col-span-4 rounded-2xl glass-studio p-6 flex flex-col justify-between gap-5 border border-gold/25">
+
+            <!-- MODE 1: 3D PARAMETRIC GEARBOX -->
+            <div id="gearControlsPanel" class="space-y-4">
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1.5">
+                  <span class="text-slate-300">DRIVER TEETH (Z₁)</span>
+                  <span id="valTeeth" class="text-goldLight font-bold">16 T</span>
+                </div>
+                <input id="sliderTeeth" type="range" min="10" max="32" value="16" class="eng-slider" />
+              </div>
+
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1.5">
+                  <span class="text-slate-300">GEAR RATIO (i)</span>
+                  <span id="valRatio" class="text-sapphire font-bold">1.50 : 1</span>
+                </div>
+                <input id="sliderRatio" type="range" min="1.0" max="3.0" step="0.1" value="1.5" class="eng-slider" />
+              </div>
+
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1.5">
+                  <span class="text-slate-300">EXTRUSION DEPTH</span>
+                  <span id="valThick" class="text-goldLight font-bold">18 mm</span>
+                </div>
+                <input id="sliderThick" type="range" min="6" max="36" value="18" class="eng-slider" />
+              </div>
+
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1.5">
+                  <span class="text-slate-300">INPUT SPEED (RPM)</span>
+                  <span id="valRpm" class="text-sapphire font-bold">36 RPM</span>
+                </div>
+                <input id="sliderRpm" type="range" min="0" max="120" value="36" class="eng-slider" />
+              </div>
+
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1.5">
+                  <span class="text-slate-300">EXPLODED VIEW</span>
+                  <span id="valExplode" class="text-violetTech font-bold">0%</span>
+                </div>
+                <input id="sliderExplode" type="range" min="0" max="100" value="0" class="eng-slider" />
+              </div>
+
+              <div>
+                <label for="materialSelect" class="block font-mono text-xs text-slate-300 mb-1.5">3D MATERIAL THEME</label>
+                <select id="materialSelect" class="w-full px-3 py-2 rounded-lg bg-obsidian border border-gold/35 font-mono text-xs text-white focus:outline-none focus:border-sapphire">
+                  <option value="goldPlatinum">Champagne Gold &amp; Platinum</option>
+                  <option value="sapphireTitanium">Sapphire &amp; Titanium</option>
+                  <option value="copperEmerald">Copper &amp; Emerald</option>
+                  <option value="violetCyber">Violet Cyber Glow</option>
+                  <option value="holoWireframe">Holographic Wireframe</option>
+                </select>
+              </div>
+
+              <!-- Live Engineering Readouts -->
+              <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800 font-mono">
+                <div class="p-2.5 rounded-lg bg-obsidian/85 border border-slate-800">
+                  <div class="text-[9px] text-slate-400">PITCH DIA (D₁)</div>
+                  <div id="outPitchDia" class="text-sm font-bold text-white">48.0 mm</div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-obsidian/85 border border-slate-800">
+                  <div class="text-[9px] text-slate-400">CENTER DIST</div>
+                  <div id="outCenterDist" class="text-sm font-bold text-sapphire">60.0 mm</div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-obsidian/85 border border-slate-800">
+                  <div class="text-[9px] text-slate-400">TORQUE MULT</div>
+                  <div id="outTorque" class="text-sm font-bold text-goldLight">1.50×</div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-obsidian/85 border border-slate-800">
+                  <div class="text-[9px] text-slate-400">OUTPUT RPM</div>
+                  <div id="outRpm" class="text-sm font-bold text-emeraldTech">24.0 RPM</div>
+                </div>
+              </div>
+
+              <!-- Working ASCII .STL Exporter -->
+              <button id="exportStlBtn" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-gold via-goldLight to-gold text-obsidian font-mono text-xs font-bold hover:brightness-110 transition-all shadow-[0_0_22px_rgba(212,175,55,0.32)] flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" /></svg>
+                <span>Export 3D .STL (Gear Pair)</span>
+              </button>
+            </div>
+
+            <!-- MODE 2: 3D 4-DOF ROBOTIC ARM -->
+            <div id="armControlsPanel" class="hidden space-y-4">
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1.5">
+                  <span class="text-slate-300">J1 // BASE YAW</span>
+                  <span id="valArmYaw" class="text-goldLight font-bold">0°</span>
+                </div>
+                <input id="sliderArmYaw" type="range" min="-180" max="180" value="0" class="eng-slider" />
+              </div>
+
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1.5">
+                  <span class="text-slate-300">J2 // SHOULDER PITCH</span>
+                  <span id="valArmShoulder" class="text-sapphire font-bold">25°</span>
+                </div>
+                <input id="sliderArmShoulder" type="range" min="-60" max="75" value="25" class="eng-slider" />
+              </div>
+
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1.5">
+                  <span class="text-slate-300">J3 // ELBOW PITCH</span>
+                  <span id="valArmElbow" class="text-violetTech font-bold">-45°</span>
+                </div>
+                <input id="sliderArmElbow" type="range" min="-120" max="90" value="-45" class="eng-slider" />
+              </div>
+
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1.5">
+                  <span class="text-slate-300">J4 // GRIPPER JAW</span>
+                  <span id="valArmGrip" class="text-emeraldTech font-bold">45%</span>
+                </div>
+                <input id="sliderArmGrip" type="range" min="0" max="100" value="45" class="eng-slider" />
+              </div>
+
+              <button id="armDemoBtn" type="button" class="w-full py-2.5 rounded-xl border border-sapphire/50 bg-sapphire/15 text-sapphire font-mono text-xs font-semibold hover:bg-sapphire hover:text-obsidian transition-all">
+                Start Auto Motion Demo
+              </button>
+
+              <!-- Live Forward Kinematics HUD -->
+              <div class="p-4 rounded-xl bg-obsidian/85 border border-gold/25 font-mono space-y-2">
+                <div class="text-[10px] text-goldLight tracking-wider uppercase">Forward Kinematics — End-Effector</div>
+                <div class="grid grid-cols-3 gap-2 text-center">
+                  <div class="p-2 rounded bg-slateDeep border border-slate-800">
+                    <div class="text-[9px] text-rose-400">X (mm)</div>
+                    <div id="eeX" class="text-xs font-bold text-white">0.0</div>
+                  </div>
+                  <div class="p-2 rounded bg-slateDeep border border-slate-800">
+                    <div class="text-[9px] text-emerald-400">Y (mm)</div>
+                    <div id="eeY" class="text-xs font-bold text-white">0.0</div>
+                  </div>
+                  <div class="p-2 rounded bg-slateDeep border border-slate-800">
+                    <div class="text-[9px] text-sky-400">Z (mm)</div>
+                    <div id="eeZ" class="text-xs font-bold text-white">0.0</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- MODE 3: 3D MATRIX-PEN PRECISION EMBLEM -->
+            <div id="emblemControlsPanel" class="hidden space-y-5">
+              <div class="p-3.5 rounded-xl bg-obsidian/80 border border-gold/25 text-xs text-slate-300 leading-relaxed">
+                Sculptural 3D interlocking hexagonal prism honoring the official <strong class="text-goldLight">Matrix-PEN</strong> emblem in brushed champagne gold &amp; polished platinum.
+              </div>
+
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1.5">
+                  <span class="text-slate-300">EXPLODE ASSEMBLY</span>
+                  <span id="valEmblemExplode" class="text-goldLight font-bold">0%</span>
+                </div>
+                <input id="sliderEmblemExplode" type="range" min="0" max="100" value="0" class="eng-slider" />
+              </div>
+
+              <div>
+                <div class="flex justify-between font-mono text-xs mb-1.5">
+                  <span class="text-slate-300">SPIN SPEED</span>
+                  <span id="valEmblemSpin" class="text-sapphire font-bold">35%</span>
+                </div>
+                <input id="sliderEmblemSpin" type="range" min="0" max="100" value="35" class="eng-slider" />
+              </div>
+
+              <div>
+                <div class="font-mono text-xs text-slate-300 mb-2">STUDIO LIGHTING PRESET</div>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" data-elight="goldLuxury" class="elight-btn py-2 rounded-lg font-mono text-[10px] font-semibold bg-gradient-to-r from-gold to-goldLight text-obsidian transition-all">Gold Luxury</button>
+                  <button type="button" data-elight="sapphireTech" class="elight-btn py-2 rounded-lg font-mono text-[10px] font-medium bg-obsidian border border-slate-700 text-slate-300 hover:border-sapphire hover:text-sapphire transition-all">Sapphire Tech</button>
+                  <button type="button" data-elight="auroraPrism" class="elight-btn py-2 rounded-lg font-mono text-[10px] font-medium bg-obsidian border border-slate-700 text-slate-300 hover:border-violetTech hover:text-violetTech transition-all">Aurora Prism</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 5: FOUNDER & ENGINEERING PEDIGREE (#founder)                -->
+    <!-- =================================================================== -->
+    <section id="founder" class="py-20 sm:py-28">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="glass-studio rounded-3xl p-6 sm:p-10 lg:p-12 border border-gold/35 shadow-2xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+            <!-- Left: Bright, Crystal-Clear Founder Portrait Card -->
+            <div class="lg:col-span-5 flex justify-center reveal">
+              <div class="p-[2px] rounded-2xl bg-gradient-to-br from-goldLight via-platinum to-sapphire max-w-sm w-full shadow-[0_0_35px_rgba(212,175,55,0.22)]">
+                <div class="p-3 sm:p-4 rounded-[14px] bg-slateDeep relative">
+                  <!-- Unobscured 4:5 Portrait Frame -->
+                  <div class="founder-photo-wrap rounded-xl border border-white/15">
+                    <img
+                      id="founderPhotoImg"
+                      src="IMG_20250820_033616%20(1).jpg"
+                      alt="Shaik Rahamath Basha — Founder of Matrix-PEN, B.Tech Mechanical Engineering, MANIT Bhopal"
+                      class="founder-photo-img"
+                    />
+                  </div>
+
+                  <div class="mt-3 flex items-center justify-between gap-2 px-1">
+                    <div class="font-mono text-[11px] text-goldLight font-semibold tracking-wider">MANIT BHOPAL</div>
+                    <div class="font-mono text-[11px] text-sapphire font-medium">B.TECH MECHANICAL</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Founder Credentials -->
+            <div class="lg:col-span-7 space-y-5 reveal reveal-delay-1">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/15 border border-gold/45 text-goldLight font-mono text-xs font-semibold tracking-wider">
+                FOUNDER &amp; MECHANICAL ENGINEER — MATRIX-PEN
+              </div>
+
+              <h2 class="font-display font-bold text-3xl sm:text-4xl text-white leading-tight">
+                Shaik Rahamath Basha
+              </h2>
+
+              <!-- Institute Qualification Badge -->
+              <div class="p-4 sm:p-5 rounded-xl bg-obsidian/85 border-l-4 border-gold border-y border-r border-slate-800 space-y-1">
+                <div class="font-mono text-[11px] uppercase tracking-widest text-sapphire">Current Educational Qualification</div>
+                <div class="font-display font-bold text-lg sm:text-xl text-white">B.Tech in Mechanical Engineering</div>
+                <div class="text-sm sm:text-base text-goldLight font-medium">
+                  Maulana Azad National Institute of Technology (MANIT), Bhopal
+                </div>
+              </div>
+
+              <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                Combining mechanical engineering fundamentals from <strong class="text-white">MANIT Bhopal</strong> with parametric CAD automation, robotics kinematics, and embedded machine control, I founded <strong class="text-goldLight">Matrix-PEN</strong> to deliver precision engineering systems worldwide.
+              </p>
+
+              <!-- Technical Focus Badges -->
+              <div class="flex flex-wrap gap-2 pt-1">
+                <span class="px-3 py-1.5 rounded-lg bg-obsidian border border-gold/35 font-mono text-xs text-platinum">Parametric CAD (FreeCAD / SolidWorks / CadQuery)</span>
+                <span class="px-3 py-1.5 rounded-lg bg-obsidian border border-sapphire/35 font-mono text-xs text-platinum">Robotics Kinematics &amp; Simulation (MuJoCo / URDF)</span>
+                <span class="px-3 py-1.5 rounded-lg bg-obsidian border border-emeraldTech/35 font-mono text-xs text-platinum">Machine Control &amp; Embedded (ESP32 / Python)</span>
+              </div>
+
+              <div class="pt-2">
+                <a href="mailto:matrixpen.manit@gmail.com" class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl bg-gradient-to-r from-gold/20 to-sapphire/15 border border-gold/45 text-goldLight font-mono text-xs sm:text-sm font-semibold hover:bg-gold hover:text-obsidian transition-all">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                  <span>matrixpen.manit@gmail.com</span>
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 6: CONTACT & PROJECT LAUNCHPAD (#contact) — FORMSUBMIT AJAX -->
+    <!-- =================================================================== -->
+    <section id="contact" class="py-20 sm:py-28">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+          <div class="font-mono text-xs uppercase tracking-[0.22em] text-sapphire mb-2">// 04. CONTACT &amp; PROJECT LAUNCHPAD</div>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">Initiate an Engineering Project</h2>
+          <p class="mt-3 text-slate-400 text-sm sm:text-base">
+            Have a mechanical assembly, parametric CAD tool, robotics simulation, or machine software requirement? Send your brief directly below.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Direct Email Card -->
+          <div class="lg:col-span-5 space-y-5 reveal">
+            <div class="tilt-card p-6 rounded-2xl space-y-4">
+              <div class="font-mono text-xs text-goldLight uppercase tracking-wider">Official Business Email</div>
+              <a href="mailto:matrixpen.manit@gmail.com" class="block font-mono text-base sm:text-lg font-bold text-white hover:text-sapphire transition-colors break-all">
+                matrixpen.manit@gmail.com
+              </a>
+              <div class="flex flex-wrap gap-2.5 pt-1">
+                <button id="copyEmailBtn" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold via-goldLight to-gold text-obsidian font-semibold text-xs sm:text-sm hover:brightness-110 transition-all">
+                  Copy Email
+                </button>
+                <a href="mailto:matrixpen.manit@gmail.com?subject=Matrix-PEN%20Engineering%20Inquiry" class="flex-1 px-4 py-2.5 rounded-xl border border-sapphire/45 text-sapphire font-semibold text-xs sm:text-sm hover:bg-sapphire/10 transition-all text-center">
+                  Open Mail App
+                </a>
+              </div>
+            </div>
+
+            <div class="glass-studio p-6 rounded-2xl space-y-3 text-sm text-slate-300">
+              <div class="flex items-center gap-3">
+                <span class="w-2 h-2 rounded-full bg-emeraldTech"></span>
+                <span>Response Time: <strong class="text-white">Within 24 Hours</strong></span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="w-2 h-2 rounded-full bg-goldLight"></span>
+                <span>Base: <strong class="text-white">MANIT Bhopal, India (Global Delivery)</strong></span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="w-2 h-2 rounded-full bg-sapphire"></span>
+                <span>Formats: <strong class="text-white">.STEP, .STL, .URDF, .MJCF, Python, C++</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- FormSubmit Direct AJAX Inquiry Form -->
+          <div class="lg:col-span-7 reveal reveal-delay-1">
+            <form id="inquiryForm" class="glass-studio p-6 sm:p-8 rounded-2xl space-y-5 border border-gold/25" novalidate>
+              <!-- FormSubmit Configuration -->
+              <input type="hidden" name="_subject" value="New Matrix-PEN Engineering Inquiry" />
+              <input type="hidden" name="_template" value="table" />
+              <input type="hidden" name="_captcha" value="false" />
+              <!-- Anti-Spam Honeypot -->
+              <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="inqName" class="block font-mono text-xs text-slate-300 mb-1.5">YOUR NAME *</label>
+                  <input id="inqName" name="name" type="text" required placeholder="Your full name" class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-goldLight" />
+                </div>
+                <div>
+                  <label for="inqEmail" class="block font-mono text-xs text-slate-300 mb-1.5">YOUR EMAIL *</label>
+                  <input id="inqEmail" name="email" type="email" required placeholder="you@company.com" class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-goldLight" />
+                </div>
+              </div>
+
+              <div>
+                <label for="inqCategory" class="block font-mono text-xs text-slate-300 mb-1.5">ENGINEERING DOMAIN</label>
+                <select id="inqCategory" name="domain" class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-slate-700 text-sm text-white focus:outline-none focus:border-sapphire">
+                  <option value="3D Mechanical CAD & Assemblies">3D Mechanical CAD &amp; Assemblies (.STEP / .STL)</option>
+                  <option value="Parametric Python CAD Automation">Parametric Python CAD Automation (CadQuery)</option>
+                  <option value="Robotics Simulation (MuJoCo / URDF / ROS 2)">Robotics Simulation (MuJoCo / URDF / ROS 2)</option>
+                  <option value="Embedded ESP32 & Machine Control">Embedded ESP32 &amp; Machine Control Software</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="inqMessage" class="block font-mono text-xs text-slate-300 mb-1.5">PROJECT BRIEF &amp; SPECIFICATIONS *</label>
+                <textarea id="inqMessage" name="message" rows="4" required placeholder="Describe your mechanical specs, target formats, tolerances, or robotics requirements..." class="w-full px-4 py-3 rounded-xl bg-obsidian/90 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-goldLight resize-none"></textarea>
+              </div>
+
+              <div id="formError" role="alert" class="hidden p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/40 text-xs font-mono text-rose-300"></div>
+
+              <button id="submitBtn" type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-gold via-goldLight to-gold text-obsidian font-semibold text-sm sm:text-base hover:brightness-110 transition-all shadow-[0_0_24px_rgba(212,175,55,0.32)] disabled:opacity-60 disabled:cursor-not-allowed">
+                Send Engineering Inquiry
+              </button>
+
+              <div id="formSuccess" role="status" class="hidden p-4 rounded-xl bg-emeraldTech/10 border border-emeraldTech/40 space-y-1">
+                <div class="font-mono text-xs font-semibold text-emeraldTech">✓ INQUIRY DELIVERED TO MATRIX-PEN</div>
+                <p class="text-xs text-slate-300">Thank you! Your project brief has been sent to <strong class="text-white">matrixpen.manit@gmail.com</strong>. Expect a reply within 24 hours.</p>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- FOOTER — CLEANLY ALIGNED ABOVE FLOATING 3D MOOD HUD                 -->
+    <!-- =================================================================== -->
+    <footer class="border-t border-gold/20 bg-obsidian/90 backdrop-blur-md pt-10 pb-28">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 items-center gap-6 text-xs font-mono text-slate-400">
+        <!-- Left: Brand -->
+        <div class="flex items-center justify-center md:justify-start gap-3">
+          <div class="w-10 h-10 rounded-xl overflow-hidden border border-gold/50 bg-obsidian shrink-0 shadow-[0_0_12px_rgba(212,175,55,0.2)]">
+            <img
+              src="IMG_20261217_190846.png"
+              alt="Matrix-PEN"
+              class="mp-logo-img w-full h-full object-contain bg-obsidian"
+              onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+            />
+            <svg class="mp-logo-fallback hidden w-full h-full" aria-hidden="true"><use href="#mp-hex-fallback" /></svg>
+          </div>
+          <div>
+            <div class="text-white font-display font-bold text-base">Matrix<span class="text-goldLight">-PEN</span></div>
+            <div class="text-[10px] text-slate-400">Shaik Rahamath Basha • MANIT Bhopal</div>
+          </div>
+        </div>
+
+        <!-- Center: Email & Copyright -->
+        <div class="flex flex-wrap items-center justify-center gap-3 text-center">
+          <a href="mailto:matrixpen.manit@gmail.com" class="hover:text-goldLight transition-colors">matrixpen.manit@gmail.com</a>
+          <span>•</span>
+          <span>© <span id="yearNow"></span> Matrix-PEN</span>
+        </div>
+
+        <!-- Right: Back to Top Button (Clears Floating HUD with pb-28) -->
+        <div class="flex justify-center md:justify-end">
+          <a href="#hero" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-gold/40 bg-gold/10 text-goldLight hover:bg-gold hover:text-obsidian font-semibold transition-all shadow-[0_0_16px_rgba(212,175,55,0.18)]">
+            <span>↑</span>
+            <span>Back to Top</span>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-xl bg-gradient-to-r from-gold via-goldLight to-sapphire text-obsidian font-mono text-xs font-bold shadow-[0_0_25px_rgba(56,189,248,0.45)] opacity-0 pointer-events-none transition-all duration-300 translate-y-3">
+    Copied matrixpen.manit@gmail.com!
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: PROCEDURAL HDRI, 3D BACKGROUND, 3-MODE LAB, STL & FORM    -->
+  <!-- ===================================================================== -->
+  <script>
+    document.getElementById('yearNow').textContent = new Date().getFullYear();
+
+    /* ---------------------------------------------------------------------
+       1. PROCEDURAL MULTI-COLOR STUDIO HDRI ENVIRONMENT MAP (PMREM)
+    --------------------------------------------------------------------- */
+    function createStudioEnvMap(renderer) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+
+      const base = ctx.createLinearGradient(0, 0, 0, 256);
+      base.addColorStop(0, '#10182d');
+      base.addColorStop(0.5, '#070a14');
+      base.addColorStop(1, '#04060c');
+      ctx.fillStyle = base;
+      ctx.fillRect(0, 0, 512, 256);
+
+      const g1 = ctx.createRadialGradient(140, 62, 6, 140, 62, 95);
+      g1.addColorStop(0, 'rgba(255, 240, 195, 1)');
+      g1.addColorStop(0.45, 'rgba(212, 175, 55, 0.72)');
+      g1.addColorStop(1, 'rgba(212, 175, 55, 0)');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, 512, 256);
+
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.92)';
+      ctx.fillRect(210, 22, 120, 18);
+
+      const g2 = ctx.createRadialGradient(410, 118, 8, 410, 118, 90);
+      g2.addColorStop(0, 'rgba(125, 211, 252, 0.95)');
+      g2.addColorStop(0.5, 'rgba(14, 165, 233, 0.55)');
+      g2.addColorStop(1, 'rgba(14, 165, 233, 0)');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, 512, 256);
+
+      const g3 = ctx.createRadialGradient(70, 175, 6, 70, 175, 80);
+      g3.addColorStop(0, 'rgba(192, 132, 252, 0.9)');
+      g3.addColorStop(0.55, 'rgba(168, 85, 247, 0.45)');
+      g3.addColorStop(1, 'rgba(168, 85, 247, 0)');
+      ctx.fillStyle = g3;
+      ctx.fillRect(0, 0, 512, 256);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      tex.encoding = THREE.sRGBEncoding;
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      pmrem.compileEquirectangularShader();
+      const envRT = pmrem.fromEquirectangular(tex);
+      tex.dispose();
+      pmrem.dispose();
+      return envRT.texture;
+    }
+
+    /* ---------------------------------------------------------------------
+       2. SHARED 3D INVOLUTE GEAR & INTERLOCKING HEXAGONAL EMBLEM BUILDERS
+    --------------------------------------------------------------------- */
+    function createInvoluteGearGeometry(teeth, moduleSize, thickness, boreRadius) {
+      const pitchR = (teeth * moduleSize) / 2;
+      const outerR = pitchR + moduleSize * 0.92;
+      const rootR = Math.max(boreRadius + moduleSize * 0.55, pitchR - moduleSize * 1.12);
+      const step = (Math.PI * 2) / teeth;
+
+      const shape = new THREE.Shape();
+      for (let i = 0; i < teeth; i++) {
+        const a0 = i * step;
+        const a1 = a0 + step * 0.22;
+        const a2 = a0 + step * 0.36;
+        const a3 = a0 + step * 0.64;
+        const a4 = a0 + step * 0.78;
+
+        const p0x = Math.cos(a0) * rootR, p0y = Math.sin(a0) * rootR;
+        const p1x = Math.cos(a1) * rootR, p1y = Math.sin(a1) * rootR;
+        const p2x = Math.cos(a2) * outerR, p2y = Math.sin(a2) * outerR;
+        const p3x = Math.cos(a3) * outerR, p3y = Math.sin(a3) * outerR;
+        const p4x = Math.cos(a4) * rootR, p4y = Math.sin(a4) * rootR;
+
+        if (i === 0) shape.moveTo(p0x, p0y);
+        else shape.lineTo(p0x, p0y);
+        shape.lineTo(p1x, p1y);
+        shape.lineTo(p2x, p2y);
+        shape.lineTo(p3x, p3y);
+        shape.lineTo(p4x, p4y);
+      }
+      shape.closePath();
+
+      const hole = new THREE.Path();
+      hole.absarc(0, 0, boreRadius, 0, Math.PI * 2, true);
+      shape.holes.push(hole);
+
+      const geom = new THREE.ExtrudeGeometry(shape, {
+        depth: thickness,
+        bevelEnabled: true,
+        bevelSegments: 2,
+        steps: 1,
+        bevelSize: Math.min(0.16, moduleSize * 0.14),
+        bevelThickness: Math.min(0.16, moduleSize * 0.14),
+      });
+      geom.center();
+      return geom;
+    }
+
+    function createHexEmblem3D(scale = 1) {
+      const group = new THREE.Group();
+      const matGold = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.94, roughness: 0.16 });
+      const matPlat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.96, roughness: 0.12 });
+
+      const barGeo = new THREE.BoxGeometry(2.6 * scale, 0.34 * scale, 0.52 * scale);
+      const struts = [];
+      for (let i = 0; i < 6; i++) {
+        const ang = (i * Math.PI) / 3;
+        const strut = new THREE.Mesh(barGeo, i % 2 === 0 ? matGold : matPlat);
+        const r = 0.96 * scale;
+        const zOff = (i % 2 === 0 ? 0.16 : -0.16) * scale;
+        strut.position.set(Math.cos(ang + Math.PI / 2) * r, Math.sin(ang + Math.PI / 2) * r, zOff);
+        strut.rotation.z = ang;
+        strut.userData = { basePos: strut.position.clone(), dir: new THREE.Vector3(Math.cos(ang + Math.PI / 2), Math.sin(ang + Math.PI / 2), i % 2 === 0 ? 0.7 : -0.7) };
+        group.add(strut);
+        struts.push(strut);
+      }
+
+      const outerHex = new THREE.Mesh(new THREE.TorusGeometry(1.78 * scale, 0.1 * scale, 10, 6), matPlat);
+      outerHex.userData = { baseZ: 0 };
+      group.add(outerHex);
+
+      const innerHex = new THREE.Mesh(new THREE.TorusGeometry(0.72 * scale, 0.06 * scale, 8, 6), matGold);
+      group.add(innerHex);
+
+      group.userData = { struts, outerHex, innerHex };
+      return group;
+    }
+
+    /* ---------------------------------------------------------------------
+       3. FULL-SCREEN SCROLL-CHOREOGRAPHED 3D BACKGROUND SCENE
+    --------------------------------------------------------------------- */
+    const BG_MOODS = {
+      goldSapphire: { l1: 0xf2d58b, l2: 0x38bdf8, l3: 0xa855f7, l4: 0x34d399, tick: 0x38bdf8, ring: 0xd4af37 },
+      royalViolet:  { l1: 0xa855f7, l2: 0x38bdf8, l3: 0xf472b6, l4: 0xd4af37, tick: 0xa855f7, ring: 0x38bdf8 },
+      emeraldCopper:{ l1: 0x34d399, l2: 0xfb923c, l3: 0xd4af37, l4: 0x38bdf8, tick: 0x34d399, ring: 0xfb923c },
+    };
+
+    let bgRenderer, bgScene, bgCamera;
+    let bgAssembly, bgHexCore, bgSunGear, bgPlanetsGroup, bgPlanetMeshes = [], bgOuterGyro, bgTicksRing, bgBearingF, bgBearingB, bgShaft, bgLaser, bgParticles;
+    let bgL1, bgL2, bgL3, bgL4;
+    let scrollNorm = 0, smoothScroll = 0, mouseX = 0, mouseY = 0;
+
+    function initBackground3D() {
+      const canvas = document.getElementById('bg3dCanvas');
+      bgRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+      bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      bgRenderer.setSize(window.innerWidth, window.innerHeight);
+      bgRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+      bgRenderer.toneMappingExposure = 1.25;
+      bgRenderer.outputEncoding = THREE.sRGBEncoding;
+
+      bgScene = new THREE.Scene();
+      bgScene.environment = createStudioEnvMap(bgRenderer);
+      bgScene.fog = new THREE.FogExp2(0x06080d, 0.017);
+
+      bgCamera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 160);
+      bgCamera.position.set(6.2, 2.8, 16.5);
+
+      bgScene.add(new THREE.AmbientLight(0xd8e2f0, 0.35));
+      bgL1 = new THREE.PointLight(0xf2d58b, 2.8, 45); bgL1.position.set(8, 6, 9); bgScene.add(bgL1);
+      bgL2 = new THREE.PointLight(0x38bdf8, 2.6, 45); bgL2.position.set(-9, 3, 7); bgScene.add(bgL2);
+      bgL3 = new THREE.PointLight(0xa855f7, 2.2, 42); bgL3.position.set(-5, -6, -7); bgScene.add(bgL3);
+      bgL4 = new THREE.PointLight(0x34d399, 1.8, 38); bgL4.position.set(6, -6, 5); bgScene.add(bgL4);
+
+      const grid = new THREE.GridHelper(90, 45, 0x38bdf8, 0x162038);
+      grid.position.y = -6.8;
+      grid.material.opacity = 0.24;
+      grid.material.transparent = true;
+      bgScene.add(grid);
+
+      bgAssembly = new THREE.Group();
+      bgAssembly.position.set(3.4, 0.2, 0);
+      bgScene.add(bgAssembly);
+
+      bgHexCore = createHexEmblem3D(0.95);
+      bgAssembly.add(bgHexCore);
+
+      const matGold = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.94, roughness: 0.18 });
+      bgSunGear = new THREE.Mesh(createInvoluteGearGeometry(16, 0.23, 0.9, 1.38), matGold);
+      bgAssembly.add(bgSunGear);
+
+      bgPlanetsGroup = new THREE.Group();
+      const orbitR = 3.15;
+      const pCols = [0x0ea5e9, 0xe2e8f0, 0xfb923c];
+      const matPlat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.96, roughness: 0.12 });
+
+      for (let i = 0; i < 3; i++) {
+        const ang = (i / 3) * Math.PI * 2;
+        const pMat = new THREE.MeshStandardMaterial({ color: pCols[i], metalness: 0.9, roughness: 0.18 });
+        const planet = new THREE.Mesh(createInvoluteGearGeometry(10, 0.23, 0.86, 0.34), pMat);
+        planet.position.set(Math.cos(ang) * orbitR, Math.sin(ang) * orbitR, 0);
+        bgPlanetsGroup.add(planet);
+        bgPlanetMeshes.push(planet);
+
+        const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.85, 16), matPlat);
+        pin.rotation.x = Math.PI / 2;
+        pin.position.set(Math.cos(ang) * orbitR, Math.sin(ang) * orbitR, 0);
+        bgPlanetsGroup.add(pin);
+      }
+      bgAssembly.add(bgPlanetsGroup);
+
+      bgOuterGyro = new THREE.Group();
+      const matTi = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.88, roughness: 0.24 });
+      bgOuterGyro.add(new THREE.Mesh(new THREE.TorusGeometry(4.85, 0.38, 18, 64), matTi));
+      for (let b = 0; b < 12; b++) {
+        const ba = (b / 12) * Math.PI * 2;
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.95, 8), matGold);
+        bolt.rotation.x = Math.PI / 2;
+        bolt.position.set(Math.cos(ba) * 4.85, Math.sin(ba) * 4.85, 0);
+        bgOuterGyro.add(bolt);
+      }
+      bgAssembly.add(bgOuterGyro);
+
+      bgTicksRing = new THREE.Group();
+      const tickMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.78 });
+      const tickGeo = new THREE.BoxGeometry(0.06, 0.26, 0.06);
+      for (let t = 0; t < 36; t++) {
+        const ta = (t / 36) * Math.PI * 2;
+        const tick = new THREE.Mesh(tickGeo, tickMat);
+        tick.position.set(Math.cos(ta) * 5.65, Math.sin(ta) * 5.65, 0);
+        tick.rotation.z = ta + Math.PI / 2;
+        bgTicksRing.add(tick);
+      }
+      bgAssembly.add(bgTicksRing);
+
+      bgShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 6.2, 24), matPlat);
+      bgShaft.rotation.x = Math.PI / 2;
+      bgAssembly.add(bgShaft);
+
+      bgBearingF = new THREE.Mesh(new THREE.TorusGeometry(3.15, 0.12, 12, 48), matGold);
+      bgBearingF.position.z = 1.15;
+      bgAssembly.add(bgBearingF);
+
+      bgBearingB = new THREE.Mesh(new THREE.TorusGeometry(3.15, 0.12, 12, 48), matPlat);
+      bgBearingB.position.z = -1.15;
+      bgAssembly.add(bgBearingB);
+
+      bgLaser = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, -7), new THREE.Vector3(0, 0, 7)]),
+        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0 })
+      );
+      bgAssembly.add(bgLaser);
+
+      const pCount = 260;
+      const pPos = new Float32Array(pCount * 3);
+      const pCol = new Float32Array(pCount * 3);
+      const cols = [new THREE.Color(0xf2d58b), new THREE.Color(0x38bdf8), new THREE.Color(0xa855f7), new THREE.Color(0x34d399)];
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 50;
+        pPos[i * 3 + 1] = (Math.random() - 0.5) * 30;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 32 - 4;
+        const c = cols[i % cols.length];
+        pCol[i * 3] = c.r; pCol[i * 3 + 1] = c.g; pCol[i * 3 + 2] = c.b;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+      bgParticles = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.11, vertexColors: true, transparent: true, opacity: 0.72 }));
+      bgScene.add(bgParticles);
+    }
+
+    document.querySelectorAll('.mood-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mood-btn').forEach((b) => {
+          b.className = 'mood-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all';
+        });
+        btn.className = 'mood-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-semibold bg-gradient-to-r from-gold to-sapphire text-obsidian transition-all';
+        const m = BG_MOODS[btn.dataset.mood] || BG_MOODS.goldSapphire;
+        if (bgL1) {
+          bgL1.color.setHex(m.l1); bgL2.color.setHex(m.l2); bgL3.color.setHex(m.l3); bgL4.color.setHex(m.l4);
+          bgTicksRing.children.forEach((c) => c.material.color.setHex(m.tick));
+          bgLaser.material.color.setHex(m.tick);
+        }
+      });
+    });
+
+    /* ---------------------------------------------------------------------
+       4. INTERACTIVE 3D ENGINEERING & ROBOTICS LAB (#lab3dCanvas) — 3 MODES
+    --------------------------------------------------------------------- */
+    let labRenderer, labScene, labCamera, labRootGroup;
+    let labL1, labL2, labL3;
+    let labMode = 'gear', labAutoRotate = true;
+    let labYaw = 0.55, labPitch = 0.4, labDist = 14.2;
+    let isLabDragging = false, prevX = 0, prevY = 0;
+
+    let gearGroup, driverGearMesh, drivenGearMesh, gearAngle = 0;
+    let armGroup, armWaist, armShoulderPivot, armElbowPivot, armGripperLeft, armGripperRight, armTipMarker, armLaserTarget;
+    let armDemoActive = false, armDemoTime = 0;
+    let emblemGroup, emblemCore;
+
+    function getLabGearMaterials(preset) {
+      if (preset === 'holoWireframe') {
+        return {
+          driver: new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true }),
+          driven: new THREE.MeshBasicMaterial({ color: 0xa855f7, wireframe: true }),
+          ring: 0xf2d58b,
+        };
+      }
+      const map = {
+        goldPlatinum:    { c1: 0xd4af37, c2: 0xe2e8f0, r: 0x38bdf8 },
+        sapphireTitanium:{ c1: 0x0ea5e9, c2: 0x475569, r: 0xf2d58b },
+        copperEmerald:   { c1: 0xfb923c, c2: 0x34d399, r: 0xf2d58b },
+        violetCyber:     { c1: 0xa855f7, c2: 0x38bdf8, r: 0x34d399 },
+      }[preset] || { c1: 0xd4af37, c2: 0xe2e8f0, r: 0x38bdf8 };
+
+      return {
+        driver: new THREE.MeshStandardMaterial({ color: map.c1, metalness: 0.92, roughness: 0.18 }),
+        driven: new THREE.MeshStandardMaterial({ color: map.c2, metalness: 0.92, roughness: 0.18 }),
+        ring: map.r,
+      };
+    }
+
+    function disposeGroup(group) {
+      while (group.children.length > 0) {
+        const child = group.children[0];
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          if (Array.isArray(child.material)) child.material.forEach((m) => m.dispose());
+          else child.material.dispose();
+        }
+        group.remove(child);
+      }
+    }
+
+    function rebuildLabGearbox() {
+      if (!gearGroup) return;
+      disposeGroup(gearGroup);
+
+      const z1 = parseInt(document.getElementById('sliderTeeth').value, 10);
+      const ratio = parseFloat(document.getElementById('sliderRatio').value);
+      const thickMm = parseInt(document.getElementById('sliderThick').value, 10);
+      const rpm = parseInt(document.getElementById('sliderRpm').value, 10);
+      const explodePct = parseInt(document.getElementById('sliderExplode').value, 10) / 100;
+      const preset = document.getElementById('materialSelect').value;
+
+      const z2 = Math.max(10, Math.round(z1 * ratio));
+      const actualRatio = z2 / z1;
+      const moduleMm = 3.0;
+      const m3d = moduleMm * 0.082;
+      const thick3d = thickMm * 0.082;
+
+      const r1 = (z1 * m3d) / 2;
+      const r2 = (z2 * m3d) / 2;
+      const centerDist3d = r1 + r2;
+
+      document.getElementById('valTeeth').textContent = `${z1} T`;
+      document.getElementById('valRatio').textContent = `${ratio.toFixed(2)} : 1`;
+      document.getElementById('valThick').textContent = `${thickMm} mm`;
+      document.getElementById('valRpm').textContent = `${rpm} RPM`;
+      document.getElementById('valExplode').textContent = `${Math.round(explodePct * 100)}%`;
+
+      document.getElementById('outPitchDia').textContent = `${(z1 * moduleMm).toFixed(1)} mm`;
+      document.getElementById('outCenterDist').textContent = `${(((z1 + z2) * moduleMm) / 2).toFixed(1)} mm`;
+      document.getElementById('outTorque').textContent = `${actualRatio.toFixed(2)}×`;
+      document.getElementById('outRpm').textContent = `${(rpm / actualRatio).toFixed(1)} RPM`;
+
+      const mats = getLabGearMaterials(preset);
+      const matPlat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, metalness: 0.96, roughness: 0.12 });
+
+      const bore1 = Math.max(0.28, r1 * 0.28);
+      const bore2 = Math.max(0.32, r2 * 0.24);
+      const x1 = -centerDist3d * 0.45 - explodePct * 1.3;
+      const x2 = centerDist3d * 0.55 + explodePct * 1.3;
+
+      driverGearMesh = new THREE.Mesh(createInvoluteGearGeometry(z1, m3d, thick3d, bore1), mats.driver);
+      driverGearMesh.position.set(x1, 0, explodePct * 1.2);
+      gearGroup.add(driverGearMesh);
+
+      drivenGearMesh = new THREE.Mesh(createInvoluteGearGeometry(z2, m3d, thick3d, bore2), mats.driven);
+      drivenGearMesh.position.set(x2, 0, -explodePct * 1.2);
+      gearGroup.add(drivenGearMesh);
+
+      const shaftLen = thick3d + 2.4;
+      const s1 = new THREE.Mesh(new THREE.CylinderGeometry(bore1 * 0.95, bore1 * 0.95, shaftLen, 20), matPlat);
+      s1.rotation.x = Math.PI / 2; s1.position.set(x1, 0, -explodePct * 1.6);
+      gearGroup.add(s1);
+
+      const s2 = new THREE.Mesh(new THREE.CylinderGeometry(bore2 * 0.95, bore2 * 0.95, shaftLen, 20), matPlat);
+      s2.rotation.x = Math.PI / 2; s2.position.set(x2, 0, explodePct * 1.6);
+      gearGroup.add(s2);
+
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(r1 + 0.35, 0.03, 8, 64), new THREE.MeshBasicMaterial({ color: mats.ring, transparent: true, opacity: 0.6 }));
+      halo.position.set(x1, 0, explodePct * 1.2);
+      gearGroup.add(halo);
+    }
+
+    function buildLabRoboticArm() {
+      armGroup = new THREE.Group();
+      armGroup.position.y = -3.2;
+
+      const matObs = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.85, roughness: 0.25 });
+      const matGold = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.94, roughness: 0.16 });
+      const matTi = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.92, roughness: 0.18 });
+      const matServo = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.82, roughness: 0.18, emissive: 0x0ea5e9, emissiveIntensity: 0.35 });
+      const matViolet = new THREE.MeshStandardMaterial({ color: 0xa855f7, metalness: 0.82, roughness: 0.18, emissive: 0xa855f7, emissiveIntensity: 0.3 });
+
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.05, 0.72, 32), matObs);
+      base.position.y = 0.36; armGroup.add(base);
+
+      armWaist = new THREE.Group(); armWaist.position.y = 0.72; armGroup.add(armWaist);
+
+      const turret = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.32, 1.1, 24), matGold);
+      turret.position.y = 0.55; armWaist.add(turret);
+
+      armShoulderPivot = new THREE.Group(); armShoulderPivot.position.y = 1.2; armWaist.add(armShoulderPivot);
+
+      const shJoint = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 1.34, 20), matServo);
+      shJoint.rotation.x = Math.PI / 2; armShoulderPivot.add(shJoint);
+
+      const upperArm = new THREE.Mesh(new THREE.BoxGeometry(0.56, 3.2, 0.56), matTi);
+      upperArm.position.y = 1.6; armShoulderPivot.add(upperArm);
+
+      armElbowPivot = new THREE.Group(); armElbowPivot.position.y = 3.2; armShoulderPivot.add(armElbowPivot);
+
+      const elJoint = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 1.12, 20), matViolet);
+      elJoint.rotation.x = Math.PI / 2; armElbowPivot.add(elJoint);
+
+      const forearm = new THREE.Mesh(new THREE.BoxGeometry(0.42, 2.6, 0.42), matGold);
+      forearm.position.y = 1.3; armElbowPivot.add(forearm);
+
+      const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 0.46, 16), matTi);
+      wrist.position.y = 2.75; armElbowPivot.add(wrist);
+
+      armGripperLeft = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.92, 0.24), matTi);
+      armGripperLeft.position.set(-0.28, 3.35, 0); armElbowPivot.add(armGripperLeft);
+
+      armGripperRight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.92, 0.24), matTi);
+      armGripperRight.position.set(0.28, 3.35, 0); armElbowPivot.add(armGripperRight);
+
+      armTipMarker = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), new THREE.MeshBasicMaterial({ color: 0x34d399 }));
+      armTipMarker.position.set(0, 3.78, 0); armElbowPivot.add(armTipMarker);
+
+      armLaserTarget = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.04, 8, 32), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      armLaserTarget.rotation.x = Math.PI / 2;
+      armLaserTarget.position.set(2.4, 0.05, 1.2);
+      armGroup.add(armLaserTarget);
+
+      armGroup.visible = false;
+      labRootGroup.add(armGroup);
+    }
+
+    function buildLabEmblem3D() {
+      emblemGroup = new THREE.Group();
+      emblemCore = createHexEmblem3D(1.85);
+      emblemGroup.add(emblemCore);
+
+      const halo = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.04, 8, 96), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 }));
+      emblemGroup.add(halo);
+
+      emblemGroup.visible = false;
+      labRootGroup.add(emblemGroup);
+    }
+
+    function updateRoboticArmPose() {
+      const yawDeg = parseFloat(document.getElementById('sliderArmYaw').value);
+      const shDeg = parseFloat(document.getElementById('sliderArmShoulder').value);
+      const elDeg = parseFloat(document.getElementById('sliderArmElbow').value);
+      const gripPct = parseFloat(document.getElementById('sliderArmGrip').value);
+
+      document.getElementById('valArmYaw').textContent = `${Math.round(yawDeg)}°`;
+      document.getElementById('valArmShoulder').textContent = `${Math.round(shDeg)}°`;
+      document.getElementById('valArmElbow').textContent = `${Math.round(elDeg)}°`;
+      document.getElementById('valArmGrip').textContent = `${Math.round(gripPct)}%`;
+
+      armWaist.rotation.y = THREE.MathUtils.degToRad(yawDeg);
+      armShoulderPivot.rotation.z = THREE.MathUtils.degToRad(-shDeg);
+      armElbowPivot.rotation.z = THREE.MathUtils.degToRad(elDeg);
+
+      const offset = 0.14 + (gripPct / 100) * 0.36;
+      armGripperLeft.position.x = -offset;
+      armGripperRight.position.x = offset;
+
+      armGroup.updateMatrixWorld(true);
+      const pos = new THREE.Vector3();
+      armTipMarker.getWorldPosition(pos);
+      document.getElementById('eeX').textContent = (pos.x * 100).toFixed(1);
+      document.getElementById('eeY').textContent = ((pos.y + 3.2) * 100).toFixed(1);
+      document.getElementById('eeZ').textContent = (pos.z * 100).toFixed(1);
+      armLaserTarget.position.x = pos.x;
+      armLaserTarget.position.z = pos.z;
+    }
+
+    function updateEmblemExplode() {
+      if (!emblemCore) return;
+      const pct = parseInt(document.getElementById('sliderEmblemExplode').value, 10) / 100;
+      document.getElementById('valEmblemExplode').textContent = `${Math.round(pct * 100)}%`;
+      emblemCore.userData.struts.forEach((s) => {
+        s.position.copy(s.userData.basePos).addScaledVector(s.userData.dir, pct * 1.6);
+      });
+      emblemCore.userData.outerHex.position.z = -pct * 1.8;
+      emblemCore.userData.innerHex.position.z = pct * 1.8;
+    }
+
+    function initLab3D() {
+      const canvas = document.getElementById('lab3dCanvas');
+      const parent = canvas.parentElement;
+      labRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      labRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      labRenderer.setSize(parent.clientWidth, parent.clientHeight);
+      labRenderer.setClearColor(0x05070e, 1);
+      labRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+      labRenderer.toneMappingExposure = 1.25;
+      labRenderer.outputEncoding = THREE.sRGBEncoding;
+
+      labScene = new THREE.Scene();
+      labScene.environment = createStudioEnvMap(labRenderer);
+      labCamera = new THREE.PerspectiveCamera(42, parent.clientWidth / parent.clientHeight, 0.1, 120);
+
+      labScene.add(new THREE.AmbientLight(0xd8e2f0, 0.35));
+      labL1 = new THREE.PointLight(0xf2d58b, 2.6, 36); labL1.position.set(7, 5, 8); labScene.add(labL1);
+      labL2 = new THREE.PointLight(0x38bdf8, 2.2, 36); labL2.position.set(-7, 4, -5); labScene.add(labL2);
+      labL3 = new THREE.PointLight(0xa855f7, 1.8, 32); labL3.position.set(0, -4, 7); labScene.add(labL3);
+
+      const floorGrid = new THREE.GridHelper(24, 24, 0x38bdf8, 0x162038);
+      floorGrid.position.y = -3.2;
+      floorGrid.material.opacity = 0.36;
+      floorGrid.material.transparent = true;
+      labScene.add(floorGrid);
+
+      labRootGroup = new THREE.Group();
+      labScene.add(labRootGroup);
+
+      gearGroup = new THREE.Group();
+      labRootGroup.add(gearGroup);
+      rebuildLabGearbox();
+      buildLabRoboticArm();
+      buildLabEmblem3D();
+
+      const onDown = (x, y) => { isLabDragging = true; prevX = x; prevY = y; };
+      const onMove = (x, y) => {
+        if (!isLabDragging) return;
+        labYaw -= (x - prevX) * 0.008;
+        labPitch = Math.max(-1.2, Math.min(1.2, labPitch + (y - prevY) * 0.008));
+        prevX = x; prevY = y;
+      };
+      const onUp = () => { isLabDragging = false; };
+
+      canvas.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      canvas.addEventListener('touchstart', (e) => { if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      canvas.addEventListener('touchmove', (e) => { if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      canvas.addEventListener('touchend', onUp);
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        labDist = Math.max(6, Math.min(26, labDist + e.deltaY * 0.01));
+      }, { passive: false });
+    }
+
+    /* ---------------------------------------------------------------------
+       5. WORKING ASCII .STL EXPORTER (EXPORTS CURRENT GEAR PAIR)
+    --------------------------------------------------------------------- */
+    document.getElementById('exportStlBtn').addEventListener('click', () => {
+      if (!driverGearMesh || !drivenGearMesh) return;
+      const meshes = [driverGearMesh, drivenGearMesh];
+      const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3(), cb = new THREE.Vector3(), ab = new THREE.Vector3();
+
+      let stl = 'solid MatrixPEN_Gear_Pair\n';
+      meshes.forEach((mesh) => {
+        mesh.updateMatrixWorld(true);
+        const geom = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
+        const pos = geom.attributes.position;
+        for (let i = 0; i < pos.count; i += 3) {
+          vA.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+          vB.fromBufferAttribute(pos, i + 1).applyMatrix4(mesh.matrixWorld);
+          vC.fromBufferAttribute(pos, i + 2).applyMatrix4(mesh.matrixWorld);
+          cb.subVectors(vC, vB); ab.subVectors(vA, vB); cb.cross(ab).normalize();
+          stl += `  facet normal ${cb.x.toFixed(6)} ${cb.y.toFixed(6)} ${cb.z.toFixed(6)}\n    outer loop\n`;
+          stl += `      vertex ${(vA.x * 10).toFixed(5)} ${(vA.y * 10).toFixed(5)} ${(vA.z * 10).toFixed(5)}\n`;
+          stl += `      vertex ${(vB.x * 10).toFixed(5)} ${(vB.y * 10).toFixed(5)} ${(vB.z * 10).toFixed(5)}\n`;
+          stl += `      vertex ${(vC.x * 10).toFixed(5)} ${(vC.y * 10).toFixed(5)} ${(vC.z * 10).toFixed(5)}\n`;
+          stl += '    endloop\n  endfacet\n';
+        }
+      });
+      stl += 'endsolid MatrixPEN_Gear_Pair\n';
+
+      const blob = new Blob([stl], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const z1 = document.getElementById('sliderTeeth').value;
+      a.href = url; a.download = `MatrixPEN_GearPair_Z${z1}.stl`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported MatrixPEN_GearPair_Z${z1}.stl!`);
+    });
+
+    /* ---------------------------------------------------------------------
+       6. MASTER 60FPS ANIMATION LOOP
+    --------------------------------------------------------------------- */
+    function animate() {
+      requestAnimationFrame(animate);
+
+      smoothScroll += (scrollNorm - smoothScroll) * 0.08;
+      const explode = Math.sin(smoothScroll * Math.PI);
+
+      if (bgAssembly) {
+        bgHexCore.rotation.z -= 0.007;
+        bgSunGear.rotation.z += 0.011;
+        bgPlanetsGroup.rotation.z += 0.0045;
+        bgPlanetMeshes.forEach((p) => { p.rotation.z -= 0.016; });
+        bgTicksRing.rotation.z -= 0.003;
+
+        bgHexCore.position.z = explode * 3.8;
+        bgSunGear.position.z = explode * 2.0;
+        bgPlanetsGroup.position.z = explode * 0.35;
+        bgOuterGyro.position.z = -explode * 2.4;
+        bgBearingF.position.z = 1.15 + explode * 3.2;
+        bgBearingB.position.z = -1.15 - explode * 3.4;
+        bgShaft.position.z = -explode * 1.0;
+        bgLaser.material.opacity = explode * 0.72;
+
+        bgAssembly.rotation.y = -0.35 + mouseX * 0.28 + smoothScroll * 1.25;
+        bgAssembly.rotation.x = 0.22 + mouseY * 0.18 + smoothScroll * 0.32;
+        bgAssembly.position.x = 3.4 - smoothScroll * 2.6;
+
+        bgParticles.rotation.y += 0.0005;
+        bgRenderer.render(bgScene, bgCamera);
+      }
+
+      if (labRenderer && labScene && labCamera) {
+        if (labAutoRotate && !isLabDragging) labYaw += 0.004;
+        labCamera.position.set(
+          Math.sin(labYaw) * Math.cos(labPitch) * labDist,
+          Math.sin(labPitch) * labDist,
+          Math.cos(labYaw) * Math.cos(labPitch) * labDist
+        );
+        labCamera.lookAt(0, 0, 0);
+
+        if (labMode === 'gear' && driverGearMesh && drivenGearMesh) {
+          const rpm = parseInt(document.getElementById('sliderRpm').value, 10);
+          const z1 = parseInt(document.getElementById('sliderTeeth').value, 10);
+          const ratio = parseFloat(document.getElementById('sliderRatio').value);
+          const z2 = Math.max(10, Math.round(z1 * ratio));
+          gearAngle += (rpm * 2 * Math.PI) / 3600;
+          driverGearMesh.rotation.z = gearAngle;
+          drivenGearMesh.rotation.z = -gearAngle * (z1 / z2) + Math.PI / z2;
+        } else if (labMode === 'arm' && armDemoActive) {
+          armDemoTime += 0.025;
+          document.getElementById('sliderArmYaw').value = Math.sin(armDemoTime * 0.8) * 110;
+          document.getElementById('sliderArmShoulder').value = 20 + Math.sin(armDemoTime * 1.3) * 30;
+          document.getElementById('sliderArmElbow').value = -45 + Math.cos(armDemoTime * 1.5) * 40;
+          document.getElementById('sliderArmGrip').value = 50 + Math.sin(armDemoTime * 2.2) * 45;
+          updateRoboticArmPose();
+        } else if (labMode === 'emblem' && emblemCore) {
+          const spin = parseInt(document.getElementById('sliderEmblemSpin').value, 10);
+          emblemCore.rotation.z += spin * 0.00035;
+          emblemCore.rotation.y += spin * 0.0002;
+        }
+
+        labRenderer.render(labScene, labCamera);
+      }
+    }
+
+    /* ---------------------------------------------------------------------
+       7. UI CONTROLS: 3-MODE LAB, SEARCH, FORMSUBMIT AJAX, HUD
+    --------------------------------------------------------------------- */
+    const modeGearBtn = document.getElementById('modeGearBtn');
+    const modeArmBtn = document.getElementById('modeArmBtn');
+    const modeEmblemBtn = document.getElementById('modeEmblemBtn');
+    const gearControlsPanel = document.getElementById('gearControlsPanel');
+    const armControlsPanel = document.getElementById('armControlsPanel');
+    const emblemControlsPanel = document.getElementById('emblemControlsPanel');
+    const labViewportTitle = document.getElementById('labViewportTitle');
+
+    function setLabMode(mode) {
+      labMode = mode;
+      const activeCls = 'px-3.5 py-2 rounded-lg font-mono text-xs font-semibold bg-gradient-to-r from-gold to-sapphire text-obsidian transition-all';
+      const idleCls = 'px-3.5 py-2 rounded-lg font-mono text-xs font-medium text-slate-300 hover:text-white transition-all';
+
+      modeGearBtn.className = mode === 'gear' ? activeCls : idleCls;
+      modeArmBtn.className = mode === 'arm' ? activeCls : idleCls;
+      modeEmblemBtn.className = mode === 'emblem' ? activeCls : idleCls;
+
+      gearControlsPanel.classList.toggle('hidden', mode !== 'gear');
+      armControlsPanel.classList.toggle('hidden', mode !== 'arm');
+      emblemControlsPanel.classList.toggle('hidden', mode !== 'emblem');
+
+      gearGroup.visible = mode === 'gear';
+      armGroup.visible = mode === 'arm';
+      emblemGroup.visible = mode === 'emblem';
+
+      if (mode === 'gear') labViewportTitle.textContent = 'WEBGL // 3D_PARAMETRIC_GEARBOX';
+      if (mode === 'arm') { labViewportTitle.textContent = 'WEBGL // 4-DOF_ROBOTIC_ARM'; updateRoboticArmPose(); }
+      if (mode === 'emblem') labViewportTitle.textContent = 'WEBGL // MATRIX-PEN_3D_EMBLEM';
+    }
+
+    modeGearBtn.addEventListener('click', () => setLabMode('gear'));
+    modeArmBtn.addEventListener('click', () => setLabMode('arm'));
+    modeEmblemBtn.addEventListener('click', () => setLabMode('emblem'));
+
+    ['sliderTeeth', 'sliderRatio', 'sliderThick', 'sliderRpm', 'sliderExplode', 'materialSelect'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', rebuildLabGearbox);
+    });
+    ['sliderArmYaw', 'sliderArmShoulder', 'sliderArmElbow', 'sliderArmGrip'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', () => {
+        armDemoActive = false;
+        document.getElementById('armDemoBtn').textContent = 'Start Auto Motion Demo';
+        updateRoboticArmPose();
+      });
+    });
+
+    document.getElementById('sliderEmblemExplode').addEventListener('input', updateEmblemExplode);
+    document.getElementById('sliderEmblemSpin').addEventListener('input', (e) => {
+      document.getElementById('valEmblemSpin').textContent = `${e.target.value}%`;
+    });
+
+    const EMBLEM_LIGHTS = {
+      goldLuxury:   { l1: 0xf2d58b, l2: 0xd4af37, l3: 0xf8fafc },
+      sapphireTech: { l1: 0x38bdf8, l2: 0x0ea5e9, l3: 0xf2d58b },
+      auroraPrism:  { l1: 0xa855f7, l2: 0x38bdf8, l3: 0x34d399 },
+    };
+
+    document.querySelectorAll('.elight-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.elight-btn').forEach((b) => {
+          b.className = 'elight-btn py-2 rounded-lg font-mono text-[10px] font-medium bg-obsidian border border-slate-700 text-slate-300 hover:border-sapphire hover:text-sapphire transition-all';
+        });
+        btn.className = 'elight-btn py-2 rounded-lg font-mono text-[10px] font-semibold bg-gradient-to-r from-gold to-goldLight text-obsidian transition-all';
+        const p = EMBLEM_LIGHTS[btn.dataset.elight] || EMBLEM_LIGHTS.goldLuxury;
+        if (labL1) { labL1.color.setHex(p.l1); labL2.color.setHex(p.l2); labL3.color.setHex(p.l3); }
+      });
+    });
+
+    document.getElementById('armDemoBtn').addEventListener('click', (e) => {
+      armDemoActive = !armDemoActive;
+      e.target.textContent = armDemoActive ? 'Stop Motion Demo' : 'Start Auto Motion Demo';
+    });
+    document.getElementById('labAutoRotateBtn').addEventListener('click', (e) => {
+      labAutoRotate = !labAutoRotate;
+      e.target.textContent = labAutoRotate ? 'Auto-Orbit: ON' : 'Auto-Orbit: OFF';
+    });
+    document.getElementById('labResetViewBtn').addEventListener('click', () => {
+      labYaw = 0.55; labPitch = 0.4; labDist = 14.2;
+    });
+
+    // Clean Fallback if Founder Portrait Is Missing
+    const founderPhotoImg = document.getElementById('founderPhotoImg');
+    founderPhotoImg.addEventListener('error', () => {
+      founderPhotoImg.src = 'https://placehold.co/600x750/0B0F18/D4AF37?text=Shaik+Rahamath+Basha%0AB.Tech+Mechanical+MANIT';
+    });
+
+    // Live Navbar Search Engine
+    const SEARCH_INDEX = [
+      { title: '3D Parametric Gearbox Lab', sub: 'Extruded 3D Gears + .STL Export', target: '#lab', action: () => setLabMode('gear') },
+      { title: '3D 4-DOF Robotic Arm', sub: 'Forward Kinematics & Auto Motion Demo', target: '#lab', action: () => setLabMode('arm') },
+      { title: '3D Matrix-PEN Precision Emblem', sub: 'Interlocking Gold & Platinum 3D Prism', target: '#lab', action: () => setLabMode('emblem') },
+      { title: 'Main Aim & Core Mission', sub: 'Open CAD, Verified Physics & Control', target: '#mission' },
+      { title: 'Precision CAD & Parametric Python', sub: 'FreeCAD, CadQuery, STEP, STL', target: '#solutions' },
+      { title: 'Robotics Simulation & URDF Packs', sub: 'MuJoCo, Gazebo, ROS 2', target: '#solutions' },
+      { title: 'Founder — Shaik Rahamath Basha', sub: 'B.Tech Mechanical Engg, MANIT Bhopal', target: '#founder' },
+      { title: 'Contact Matrix-PEN', sub: 'matrixpen.manit@gmail.com', target: '#contact' },
+    ];
+
+    const searchInput = document.getElementById('globalSearchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const searchDropdown = document.getElementById('searchDropdown');
+    const searchDropdownList = document.getElementById('searchDropdownList');
+
+    function renderSearchResults(q) {
+      const query = q.trim().toLowerCase();
+      if (!query) { searchDropdown.classList.add('hidden'); clearSearchBtn.classList.add('hidden'); return; }
+      clearSearchBtn.classList.remove('hidden');
+      const hits = SEARCH_INDEX.filter((item) => `${item.title} ${item.sub}`.toLowerCase().includes(query));
+      searchDropdownList.innerHTML = '';
+      if (!hits.length) {
+        searchDropdownList.innerHTML = `<div class="px-4 py-3 font-mono text-xs text-slate-400">No matches for "${q}"</div>`;
+      } else {
+        hits.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-4 py-3 hover:bg-gold/10 transition-colors flex items-center justify-between gap-2';
+          btn.innerHTML = `<div><div class="text-xs font-semibold text-white">${item.title}</div><div class="font-mono text-[10px] text-slate-400">${item.sub}</div></div><span class="font-mono text-[10px] text-sapphire">GO →</span>`;
+          btn.addEventListener('click', () => {
+            searchDropdown.classList.add('hidden');
+            if (item.action) item.action();
+            document.querySelector(item.target).scrollIntoView({ behavior: 'smooth' });
+          });
+          searchDropdownList.appendChild(btn);
+        });
+      }
+      searchDropdown.classList.remove('hidden');
+    }
+
+    searchInput.addEventListener('input', (e) => renderSearchResults(e.target.value));
+    clearSearchBtn.addEventListener('click', () => { searchInput.value = ''; renderSearchResults(''); searchInput.focus(); });
+    document.addEventListener('click', (e) => { if (!searchInput.parentElement.parentElement.contains(e.target)) searchDropdown.classList.add('hidden'); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault(); searchInput.focus();
+      } else if (e.key === 'Escape') {
+        searchDropdown.classList.add('hidden');
+      }
+    });
+
+    // Mobile Menu
+    const mobileMenu = document.getElementById('mobileMenu');
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    document.querySelectorAll('.mobile-nav-link').forEach((l) => l.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+    // 3D Perspective Tilt Cards
+    document.querySelectorAll('.tilt-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+        const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -6;
+        const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 6;
+        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+      });
+    });
+
+    // Toast + Copy Email
+    const toast = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    document.getElementById('copyEmailBtn').addEventListener('click', () => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText('matrixpen.manit@gmail.com')
+          .then(() => showToast('Copied matrixpen.manit@gmail.com!'))
+          .catch(() => fallbackCopy());
+      } else {
+        fallbackCopy();
+      }
+      function fallbackCopy() {
+        const temp = document.createElement('input');
+        temp.value = 'matrixpen.manit@gmail.com';
+        document.body.appendChild(temp);
+        temp.select();
+        try { document.execCommand('copy'); showToast('Copied matrixpen.manit@gmail.com!'); }
+        catch (err) { showToast('Email: matrixpen.manit@gmail.com'); }
+        document.body.removeChild(temp);
+      }
+    });
+
+    // FormSubmit AJAX Handler (Sends Directly to matrixpen.manit@gmail.com)
+    const inquiryForm = document.getElementById('inquiryForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const formError = document.getElementById('formError');
+    const formSuccess = document.getElementById('formSuccess');
+    const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/matrixpen.manit@gmail.com';
+
+    inquiryForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Silently ignore spam bots triggering honeypot
+      const honey = inquiryForm.querySelector('input[name="_honey"]');
+      if (honey && honey.value.trim() !== '') return;
+
+      const name = document.getElementById('inqName').value.trim();
+      const email = document.getElementById('inqEmail').value.trim();
+      const msg = document.getElementById('inqMessage').value.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!name || !emailRegex.test(email) || !msg) {
+        formError.textContent = 'Please enter your name, a valid email address, and your project specifications.';
+        formError.classList.remove('hidden');
+        formSuccess.classList.add('hidden');
+        return;
+      }
+
+      formError.classList.add('hidden');
+      formSuccess.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending Inquiry...';
+
+      try {
+        const payload = Object.fromEntries(new FormData(inquiryForm).entries());
+        const response = await fetch(FORMSUBMIT_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (response.ok && (data.success === 'true' || data.success === true)) {
+          formSuccess.classList.remove('hidden');
+          inquiryForm.reset();
+          showToast('Inquiry sent to Matrix-PEN!');
+        } else {
+          throw new Error(data.message || 'Unable to submit form');
+        }
+      } catch (err) {
+        formError.innerHTML = 'Could not submit online right now (make sure you test on your live HTTPS URL). You can email <a href="mailto:matrixpen.manit@gmail.com" class="underline text-goldLight">matrixpen.manit@gmail.com</a> directly.';
+        formError.classList.remove('hidden');
+        console.error('FormSubmit Error:', err);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Engineering Inquiry';
+      }
+    });
+
+    // Scroll Progress, Telemetry HUD & Reveal Observer
+    const scrollProgressBar = document.getElementById('scrollProgressBar');
+    const hudScroll = document.getElementById('hudScroll');
+    const hudExplode = document.getElementById('hudExplode');
+
+    window.addEventListener('scroll', () => {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      scrollNorm = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
+      scrollProgressBar.style.width = `${scrollNorm * 100}%`;
+      hudScroll.textContent = `SCROLL: ${String(Math.round(scrollNorm * 100)).padStart(2, '0')}%`;
+      hudExplode.textContent = `EXPLODE: ${(Math.sin(scrollNorm * Math.PI) * 38).toFixed(1)}mm`;
+    }, { passive: true });
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) { entry.target.classList.add('visible'); revealObserver.unobserve(entry.target); }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+    // Responsive Resize
+    window.addEventListener('resize', () => {
+      if (bgRenderer && bgCamera) {
+        bgCamera.aspect = window.innerWidth / window.innerHeight;
+        bgCamera.updateProjectionMatrix();
+        bgRenderer.setSize(window.innerWidth, window.innerHeight);
+      }
+      const labCanvas = document.getElementById('lab3dCanvas');
+      if (labRenderer && labCamera && labCanvas) {
+        const p = labCanvas.parentElement;
+        labCamera.aspect = p.clientWidth / p.clientHeight;
+        labCamera.updateProjectionMatrix();
+        labRenderer.setSize(p.clientWidth, p.clientHeight);
+      }
+    });
+
+    window.onload = function () {
+      initBackground3D();
+      initLab3D();
+      animate();
+    };
+  </script>
+</body>
+</html>
